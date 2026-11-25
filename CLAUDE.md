@@ -11,7 +11,7 @@ each demo was its own repo (`localdesk`, `ai-customers-workshop`, `signal-desk`)
 - **Read the folder's own `CLAUDE.md` before changing it** (localdesk, signal-desk and
   ai-customers-workshop have one).
 - **New demo that is not tied to a course's materials goes here by default:** add a folder,
-  add one row to the table in the root `README.md`, pick a free port (taken: 7860, 7870, 8000).
+  add one row to the table in the root `README.md`, pick a free port (taken: 7860, 7870, 7880, 8000).
 - **Public repo:** no customer names, no real data, no secrets. `.env` files are ignored at
   the root and per folder; check `git status` before every commit. Large generated data is
   rebuilt by a script, not committed.

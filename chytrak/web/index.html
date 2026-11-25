@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Chytrák</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23006AA7'/%3E%3Crect x='9' width='5' height='32' fill='%23FECC02'/%3E%3Crect y='13.5' width='32' height='5' fill='%23FECC02'/%3E%3C/svg%3E">
+<style>
+:root {
+  --blue: #006AA7;
+  --blue-deep: #004B76;
+  --blue-night: #0B3554;
+  --blue-tint: #E6F1F8;
+  --yellow: #FECC02;
+  --yellow-soft: #FFF4C2;
+  --paper: #F7F5EF;
+  --card: #FFFFFF;
+  --ink: #15263A;
+  --muted: #5D6B7A;
+  --line: #E0DCD0;
+  --danger: #B3261E;
+  --radius: 14px;
+  --font: "Avenir Next", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { font-family: var(--font); color: var(--ink); background: var(--paper); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+button:focus-visible, textarea:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* ---------- login ---------- */
+.login { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px;
+  background: linear-gradient(160deg, var(--blue) 0%, var(--blue-deep) 60%, var(--blue-night) 100%); }
+.login::before, .login::after { content: ""; position: absolute; background: var(--yellow); opacity: .95; }
+.login::before { left: 22%; top: 0; bottom: 0; width: 7vmin; }
+.login::after { top: 42%; left: 0; right: 0; height: 7vmin; }
+.login-card { position: relative; z-index: 1; width: min(420px, 100%); background: var(--card); border-radius: 20px; padding: 32px 28px 24px; box-shadow: 0 24px 60px rgba(4, 30, 50, .45); }
+.login-card h1 { margin: 14px 0 2px; font-size: 30px; letter-spacing: -.02em; }
+.login-card p { margin: 0 0 18px; color: var(--muted); }
+.login-card label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.login-card input { width: 100%; font: inherit; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; }
+.login-card input:focus { border-color: var(--blue); outline: none; box-shadow: 0 0 0 3px var(--blue-tint); }
+.btn-primary { width: 100%; margin-top: 14px; padding: 12px 16px; border-radius: 10px; background: var(--blue); color: #fff; font-weight: 600; }
+.btn-primary:hover { background: var(--blue-deep); }
+.login-err { color: var(--danger); font-size: 14px; min-height: 22px; margin-top: 8px; }
+.login-note { font-size: 12.5px; color: var(--muted); margin-top: 10px; border-top: 1px solid var(--line); padding-top: 12px; }
+
+.logo { width: 40px; height: 40px; border-radius: 10px; background: var(--blue); position: relative; overflow: hidden; flex: none; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.25); }
+.logo::before, .logo::after { content: ""; position: absolute; background: var(--yellow); }
+.logo::before { left: 28%; top: 0; bottom: 0; width: 16%; }
+.logo::after { top: 42%; left: 0; right: 0; height: 16%; }
+.logo.sm { width: 30px; height: 30px; border-radius: 8px; }
+
+/* ---------- layout ---------- */
+.app { display: grid; grid-template-columns: 292px 1fr; height: 100dvh; }
+.sidebar { background: var(--blue-deep); color: #EAF3F9; display: flex; flex-direction: column; min-height: 0; border-right: 4px solid var(--yellow); }
+.brand { display: flex; align-items: center; gap: 12px; padding: 18px 16px 14px; }
+.brand b { display: block; font-size: 20px; letter-spacing: -.01em; line-height: 1.1; color: #fff; }
+.brand small { font-size: 12px; color: #A9CBE0; }
+.new-btn { margin: 4px 14px 12px; padding: 10px 14px; border-radius: 10px; background: var(--yellow); color: #1B2A3A; font-weight: 700; display: flex; align-items: center; gap: 8px; justify-content: center; }
+.new-btn:hover { background: #FFD83A; }
+.search { margin: 0 14px 8px; }
+.search input { width: 100%; font: inherit; font-size: 14px; padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.08); color: #fff; }
+.search input::placeholder { color: #9DBFD5; }
+.conv-list { flex: 1; overflow-y: auto; padding: 4px 8px 8px; min-height: 0; }
+.conv-label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #8FB6CF; padding: 10px 8px 4px; }
+.conv { display: flex; align-items: center; gap: 4px; border-radius: 9px; padding: 0 4px 0 0; }
+.conv:hover { background: rgba(255,255,255,.08); }
+.conv.active { background: rgba(255,255,255,.16); box-shadow: inset 3px 0 0 var(--yellow); }
+.conv-title { flex: 1; min-width: 0; text-align: left; padding: 9px 10px; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #EAF3F9; }
+.conv input.rename { flex: 1; min-width: 0; margin: 4px 0 4px 6px; font: inherit; font-size: 14.5px; padding: 4px 6px; border-radius: 6px; border: 0; }
+.conv .ico { opacity: 0; padding: 5px; border-radius: 6px; color: #CFE3F0; font-size: 12px; white-space: nowrap; }
+.conv:hover .ico, .conv.active .ico, .conv .ico:focus-visible { opacity: 1; }
+.conv .ico:hover { background: rgba(255,255,255,.18); }
+.conv .ico.armed { opacity: 1; background: var(--yellow); color: #1B2A3A; font-weight: 700; }
+.conv-empty { color: #9DBFD5; font-size: 14px; padding: 12px 10px; }
+.side-foot { padding: 12px 16px 14px; border-top: 1px solid rgba(255,255,255,.14); font-size: 12.5px; color: #B7D3E5; }
+.budget-row { display: flex; justify-content: space-between; margin-bottom: 5px; }
+.bar { height: 6px; border-radius: 4px; background: rgba(255,255,255,.18); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--yellow); transition: width .4s; }
+.side-links { display: flex; justify-content: space-between; margin-top: 10px; }
+.side-links button { color: #CFE3F0; font-size: 12.5px; text-decoration: underline; text-underline-offset: 2px; }
+
+.main { display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; }
+.topbar { display: flex; align-items: center; gap: 10px; padding: 10px 18px; background: var(--card); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.menu-btn { display: none; padding: 8px; border-radius: 8px; }
+.menu-btn:hover { background: var(--blue-tint); }
+.top-title { font-weight: 650; flex: 1; min-width: 80px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.picker { position: relative; }
+.picker-btn { display: flex; align-items: center; gap: 8px; padding: 7px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; font-size: 14.5px; }
+.picker-btn:hover { border-color: var(--blue); }
+.picker-btn b { font-weight: 650; }
+.picker-btn span { color: var(--muted); font-size: 13px; }
+.picker-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: 300px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 14px 40px rgba(10, 40, 70, .18); padding: 6px; }
+.picker-item { display: block; width: 100%; text-align: left; padding: 9px 12px; border-radius: 8px; }
+.picker-item:hover { background: var(--blue-tint); }
+.picker-item.sel { background: var(--blue-tint); box-shadow: inset 3px 0 0 var(--blue); }
+.picker-item b { display: block; font-size: 14.5px; }
+.picker-item small { color: var(--muted); font-size: 12.5px; }
+.seg { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.seg-box { display: flex; border: 1.5px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
+.seg-box button { padding: 7px 11px; font-size: 13.5px; color: var(--ink); border-right: 1px solid var(--line); }
+.seg-box button:last-child { border-right: 0; }
+.seg-box button:hover { background: var(--blue-tint); }
+.seg-box button[aria-pressed="true"] { background: var(--blue); color: #fff; font-weight: 600; }
+.seg-box button:disabled { color: #A9B4BE; background: #F3F1EA; cursor: not-allowed; }
+
+.thread { flex: 1; overflow-y: auto; min-height: 0; }
+.thread-inner { max-width: 820px; margin: 0 auto; padding: 26px 20px 30px; }
+
+.hero { text-align: center; padding: 7vh 0 10px; }
+.hero .logo { margin: 0 auto 18px; width: 60px; height: 60px; border-radius: 15px; }
+.hero h2 { font-size: 34px; letter-spacing: -.02em; margin: 0 0 6px; }
+.hero h2 em { font-style: normal; background: linear-gradient(transparent 62%, var(--yellow) 62%); }
+.hero p { color: var(--muted); margin: 0 auto 26px; max-width: 520px; }
+.tips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; text-align: left; }
+.tip { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; text-align: left; transition: transform .12s, border-color .12s, box-shadow .12s; }
+.tip:hover { border-color: var(--blue); transform: translateY(-1px); box-shadow: 0 6px 18px rgba(10, 60, 100, .08); }
+.tip b { display: block; font-size: 15px; margin-bottom: 2px; }
+.tip span { color: var(--muted); font-size: 13.5px; }
+
+.msg { display: flex; gap: 12px; margin: 0 0 22px; }
+.msg.user { justify-content: flex-end; }
+.msg.user .bubble { background: var(--blue); color: #fff; border-radius: 16px 16px 4px 16px; padding: 10px 15px; max-width: 82%; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg.user .att { display: block; font-size: 12.5px; opacity: .85; margin-top: 4px; }
+.msg.bot .body { flex: 1; min-width: 0; }
+.msg.bot .who { font-size: 13px; font-weight: 700; margin: 3px 0 2px; }
+.md { overflow-wrap: anywhere; }
+.md.plain { white-space: pre-wrap; }
+.md > :first-child { margin-top: 0; } .md > :last-child { margin-bottom: 0; }
+.md p { margin: .55em 0; } .md ul, .md ol { padding-left: 1.4em; margin: .5em 0; } .md li { margin: .2em 0; }
+.md h1, .md h2, .md h3, .md h4 { line-height: 1.25; margin: 1em 0 .4em; letter-spacing: -.01em; }
+.md h1 { font-size: 1.35em; } .md h2 { font-size: 1.2em; } .md h3 { font-size: 1.07em; } .md h4 { font-size: 1em; }
+.md a { color: var(--blue); }
+.md code { font-family: var(--mono); font-size: .88em; background: #EDEAE0; padding: .1em .35em; border-radius: 5px; }
+.md pre { background: var(--blue-night); color: #EAF3F9; padding: 12px 14px; border-radius: 10px; overflow-x: auto; }
+.md pre code { background: none; padding: 0; color: inherit; }
+.md blockquote { margin: .6em 0; padding: .2em 0 .2em 14px; border-left: 4px solid var(--yellow); color: #3D4C5C; }
+.md table { border-collapse: collapse; margin: .7em 0; display: block; overflow-x: auto; max-width: 100%; font-size: .95em; }
+.md th, .md td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+.md th { background: var(--blue-tint); }
+.md hr { border: 0; border-top: 1px solid var(--line); margin: 1em 0; }
+.think { margin: 4px 0 10px; border: 1px solid var(--line); border-left: 4px solid var(--yellow); border-radius: 8px; background: #FFFDF3; }
+.think summary { cursor: pointer; padding: 7px 12px; font-size: 13.5px; font-weight: 600; color: #5A4B00; user-select: none; }
+.think div { padding: 0 12px 10px; font-size: 13.5px; color: #4D4A3B; white-space: pre-wrap; max-height: 260px; overflow-y: auto; }
+.err { background: #FCEBEA; border: 1px solid #F0B8B4; color: #7A1712; border-radius: 10px; padding: 9px 13px; font-size: 14.5px; margin-top: 6px; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+.meta button { padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); background: #fff; font-size: 12.5px; color: var(--ink); }
+.meta button:hover { border-color: var(--blue); color: var(--blue); }
+.dots { display: inline-flex; gap: 4px; padding: 8px 0; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); animation: bounce 1.1s infinite; }
+.dots i:nth-child(2) { animation-delay: .15s; background: var(--yellow); } .dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-5px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .dots i { animation: none; } .tip { transition: none; } }
+
+/* ---------- composer ---------- */
+.composer-wrap { padding: 0 20px 12px; }
+.composer { max-width: 820px; margin: 0 auto; background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; padding: 10px 12px 8px; box-shadow: 0 8px 26px rgba(10, 50, 80, .07); }
+.composer:focus-within { border-color: var(--blue); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; background: var(--yellow-soft); border: 1px solid #EBD76A; border-radius: 8px; padding: 3px 4px 3px 9px; font-size: 13px; max-width: 100%; }
+.chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 240px; }
+.chip small { color: #6B5C10; }
+.chip button { padding: 0 6px; border-radius: 5px; font-size: 15px; line-height: 1.3; }
+.chip button:hover { background: #F2DE7A; }
+.composer textarea { display: block; width: 100%; border: 0; resize: none; font: inherit; background: transparent; color: var(--ink); padding: 6px 4px; max-height: 220px; outline: none; }
+.composer-row { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+.attach { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 9px; font-size: 14px; color: var(--blue-deep); border: 1px solid var(--line); }
+.attach:hover { background: var(--blue-tint); border-color: var(--blue); }
+.hint { flex: 1; font-size: 12.5px; color: var(--muted); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.send { padding: 8px 18px; border-radius: 10px; background: var(--blue); color: #fff; font-weight: 650; }
+.send:hover { background: var(--blue-deep); }
+.send:disabled { background: #B9C6D1; cursor: default; }
+.send.stop { background: var(--ink); }
+.legal { max-width: 820px; margin: 8px auto 0; font-size: 12px; color: var(--muted); text-align: center; }
+.drop { position: absolute; inset: 0; z-index: 30; background: rgba(0, 106, 167, .9); color: #fff; display: grid; place-items: center; font-size: 22px; font-weight: 650; border: 6px dashed var(--yellow); pointer-events: none; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; max-width: min(520px, 92vw); box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+.scrim { display: none; }
+
+@media (max-width: 820px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { position: fixed; inset: 0 auto 0 0; width: min(300px, 86vw); z-index: 40; transform: translateX(-105%); transition: transform .2s; }
+  .app.nav-open .sidebar { transform: none; }
+  .app.nav-open .scrim { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(8, 30, 50, .5); }
+  .menu-btn { display: block; }
+  .topbar { padding: 8px 12px; }
+  .seg > span, .picker-btn span, .hint { display: none; }
+  .tips { grid-template-columns: 1fr; }
+  .thread-inner { padding: 18px 14px 20px; }
+  .composer-wrap { padding: 0 10px 10px; }
+  .hero { padding-top: 3vh; } .hero h2 { font-size: 27px; }
+  .picker-menu { width: min(300px, 88vw); }
+}
+</style>
+</head>
+<body>
+
+<div class="login" id="login" hidden>
+  <form class="login-card" id="loginForm" autocomplete="off">
+    <div class="logo"></div>
+    <h1>Chytrák</h1>
+    <p>AI asistent pre zamestnancov štátnej správy</p>
+    <label for="code">Prístupový kód</label>
+    <input id="code" type="password" placeholder="Kód ste dostali od lektora" required>
+    <button class="btn-primary" type="submit">Vstúpiť</button>
+    <div class="login-err" id="loginErr" role="alert"></div>
+    <div class="login-note">Ukážkové demo. Exempelverket je vymyslený úrad a s nijakou skutočnou inštitúciou nesúvisí.</div>
+  </form>
+</div>
+
+<div class="app" id="app" hidden>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo"></div>
+      <div><b>Chytrák</b><small>Exempelverket · interný asistent</small></div>
+    </div>
+    <button class="new-btn" id="newBtn"><span aria-hidden="true">＋</span> Nová konverzácia</button>
+    <div class="search"><input id="search" type="search" placeholder="Hľadať v konverzáciách" aria-label="Hľadať v konverzáciách"></div>
+    <nav class="conv-list" id="convList" aria-label="Konverzácie"></nav>
+    <div class="side-foot">
+      <div class="budget-row"><span>Rozpočet dema</span><span id="budgetTxt">…</span></div>
+      <div class="bar"><i id="budgetBar"></i></div>
+      <div class="side-links">
+        <button id="exportBtn">Exportovať konverzáciu</button>
+        <button id="logoutBtn">Odhlásiť</button>
+      </div>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main class="main" id="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="Konverzácie">☰</button>
+      <div class="top-title" id="topTitle">Nová konverzácia</div>
+      <div class="picker">
+        <button class="picker-btn" id="pickerBtn" aria-haspopup="listbox" aria-expanded="false">
+          <b id="pickerName">Model</b><span id="pickerVendor"></span><span aria-hidden="true">▾</span>
+        </button>
+        <div class="picker-menu" id="pickerMenu" role="listbox" hidden></div>
+      </div>
+      <div class="seg" title="Koľko si má model premyslieť, kým odpovie. Viac rozmýšľania je pomalšie a drahšie.">
+        <span>Rozmýšľanie</span>
+        <div class="seg-box" id="effortBox" role="group" aria-label="Rozmýšľanie modelu">
+          <button data-e="off">Vyp.</button><button data-e="low">Nízke</button><button data-e="medium">Stredné</button><button data-e="high">Vysoké</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="thread" id="thread"><div class="thread-inner" id="threadInner"></div></section>
+
+    <div class="composer-wrap">
+      <div class="composer">
+        <div class="chips" id="chips" hidden></div>
+        <textarea id="input" rows="1" placeholder="Napíšte otázku alebo priložte dokument…" aria-label="Správa"></textarea>
+        <div class="composer-row">
+          <button class="attach" id="attachBtn" type="button"><span aria-hidden="true">📎</span> Priložiť dokument</button>
+          <input type="file" id="file" multiple hidden accept=".pdf,.docx,.txt,.md,.csv,.json,.html,.xml,.rtf,text/*,application/pdf">
+          <div class="hint">Enter odošle, Shift+Enter nový riadok</div>
+          <button class="send" id="sendBtn" type="button">Odoslať</button>
+        </div>
+      </div>
+      <div class="legal">Chytrák je umelá inteligencia a môže sa mýliť. Demo: nevkladajte skutočné osobné ani úradné údaje. Správy spracúva zvolený model cez službu OpenRouter, konverzácie ostávajú len vo vašom prehliadači.</div>
+    </div>
+    <div class="drop" id="drop" hidden>Pustite dokument sem</div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js" defer></script>
+<script>
+(() => {
+'use strict';
+const $ = (id) => document.getElementById(id);
+const LS_STATE = 'chytrak.v1', LS_CODE = 'chytrak.code';
+const DOC_MAX = 60000;          // characters kept per document
+const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/';
+const MAMMOTH = 'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js';
+const EFFORT_LABEL = { off: 'bez rozmýšľania', low: 'nízke rozmýšľanie', medium: 'stredné rozmýšľanie', high: 'vysoké rozmýšľanie' };
+const TIPS = [
+  ['Zhrň priložený dokument', 'Hlavné body, termíny a povinnosti na jednu stranu', 'Zhrň priložený dokument: hlavné body, termíny a kto má čo urobiť.'],
+  ['Odpoveď občanovi', 'Zdvorilý a zrozumiteľný list bez úradníčtiny', 'Napíš zdvorilú a zrozumiteľnú odpoveď občanovi, ktorý sa pýta, prečo vybavenie jeho žiadosti trvá dlhšie než 30 dní. Bez úradníckeho žargónu.'],
+  ['Vysvetli jednoducho', 'Zložitý text prepísaný do bežnej reči', 'Vysvetli jednoducho, ako pre nového kolegu, aký je rozdiel medzi nariadením a smernicou EÚ. Pridaj jeden príklad.'],
+  ['Zápisnica z porady', 'Z poznámok urobí zápis s úlohami a termínmi', 'Z týchto poznámok priprav zápisnicu z porady s tabuľkou úloh (úloha, zodpovedný, termín):\n\n'],
+];
+
+let code = '';
+let server = { models: [], limits: { docChars: 120000 }, budget: null };
+let state = { convs: [], activeId: null, model: null, effort: 'off' };
+let busy = null;            // { abort, convId }
+let query = '';
+
+/* ---------- helpers ---------- */
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const fmtInt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+let toastTimer;
+function toast(msg, ms = 4500) {
+  const t = $('toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, ms);
+}
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(LS_STATE) || 'null');
+    if (s && Array.isArray(s.convs)) state = Object.assign(state, s);
+  } catch { /* fresh start */ }
+}
+function save() {
+  try { localStorage.setItem(LS_STATE, JSON.stringify(state)); }
+  catch { toast('Úložisko prehliadača je plné. Zmažte staršie konverzácie, inak sa nové neuložia.'); }
+}
+const active = () => state.convs.find((c) => c.id === state.activeId) || null;
+const modelInfo = (id) => server.models.find((m) => m.id === id);
+
+async function api(path, body, signal) {
+  return fetch(path, {
+    method: 'POST', signal,
+    headers: { 'Content-Type': 'application/json', 'x-access-code': code },
+    body: JSON.stringify(body || {}),
+  });
+}
+
+/* ---------- login ---------- */
+async function tryLogin(c) {
+  code = c;
+  const r = await api('/api/status');
+  if (r.status === 401) return false;
+  if (!r.ok) throw new Error('status ' + r.status);
+  server = await r.json();
+  return true;
+}
+function showLogin(msg) {
+  $('app').hidden = true; $('login').hidden = false; $('loginErr').textContent = msg || '';
+  $('code').value = ''; $('code').focus();
+}
+$('loginForm').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const c = $('code').value.trim();
+  $('loginErr').textContent = '';
+  try {
+    if (await tryLogin(c)) { try { localStorage.setItem(LS_CODE, c); } catch {} start(); }
+    else $('loginErr').textContent = 'Nesprávny prístupový kód.';
+  } catch { $('loginErr').textContent = 'Server neodpovedá. Skúste to o chvíľu.'; }
+});
+$('logoutBtn').addEventListener('click', () => { try { localStorage.removeItem(LS_CODE); } catch {} code = ''; showLogin(''); });
+
+/* ---------- budget ---------- */
+function paintBudget() {
+  const b = server.budget;
+  if (!b || b.spent == null) { $('budgetTxt').textContent = 'neznámy'; return; }
+  const left = Math.max(0, b.limit - b.spent);
+  $('budgetTxt').textContent = `zostáva ${left.toFixed(2)} z ${b.limit.toFixed(0)} $`;
+  $('budgetBar').style.width = Math.min(100, (b.spent / b.limit) * 100) + '%';
+}
+async function refreshBudget() {
+  try { const r = await api('/api/status'); if (r.ok) { server.budget = (await r.json()).budget; paintBudget(); } } catch {}
+}
+
+/* ---------- model + effort ---------- */
+function paintPicker() {
+  const m = modelInfo(state.model) || server.models[0];
+  if (!m) return;
+  state.model = m.id;
+  $('pickerName').textContent = m.name; $('pickerVendor').textContent = m.vendor;
+  const menu = $('pickerMenu'); menu.textContent = '';
+  for (const x of server.models) {
+    const b = el('button', 'picker-item' + (x.id === m.id ? ' sel' : ''));
+    b.setAttribute('role', 'option'); b.setAttribute('aria-selected', String(x.id === m.id));
+    b.append(el('b', null, `${x.name} · ${x.vendor}`), el('small', null, x.note));
+    b.addEventListener('click', () => { state.model = x.id; save(); paintPicker(); togglePicker(false); });
+    menu.append(b);
+  }
+  const eff = effortFor(m);
+  for (const b of $('effortBox').children) {
+    b.setAttribute('aria-pressed', String(b.dataset.e === eff));
+    b.disabled = b.dataset.e === 'off' && m.off === null;
+    b.title = b.disabled ? 'Tento model rozmýšľa vždy.' : '';
+  }
+}
+// A model that cannot switch reasoning off runs at least on low.
+function effortFor(m) { return state.effort === 'off' && m && m.off === null ? 'low' : state.effort; }
+function togglePicker(open) {
+  const menu = $('pickerMenu');
+  const show = open ?? menu.hidden;
+  menu.hidden = !show; $('pickerBtn').setAttribute('aria-expanded', String(show));
+}
+$('pickerBtn').addEventListener('click', (e) => { e.stopPropagation(); togglePicker(); });
+document.addEventListener('click', (e) => { if (!e.target.closest('.picker')) togglePicker(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { togglePicker(false); nav(false); } });
+$('effortBox').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  state.effort = b.dataset.e; save(); paintPicker();
+});
+
+/* ---------- conversations ---------- */
+function newConv() {
+  const empty = state.convs.find((c) => !c.messages.length && !c.docs.length);
+  if (empty) { state.activeId = empty.id; }
+  else {
+    const c = { id: uid(), title: 'Nová konverzácia', created: Date.now(), updated: Date.now(), messages: [], docs: [] };
+    state.convs.unshift(c); state.activeId = c.id;
+  }
+  save(); paintAll(); $('input').focus();
+}
+function dayLabel(ts) {
+  const d = new Date(ts), now = new Date();
+  const days = Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+  if (days <= 0) return 'Dnes'; if (days === 1) return 'Včera'; if (days < 7) return 'Tento týždeň'; return 'Staršie';
+}
+function paintList() {
+  const list = $('convList'); list.textContent = '';
+  const q = query.toLowerCase();
+  const convs = state.convs.slice().sort((a, b) => b.updated - a.updated)
+    .filter((c) => !q || c.title.toLowerCase().includes(q) || c.messages.some((m) => (m.content || '').toLowerCase().includes(q)));
+  if (!convs.length) { list.append(el('div', 'conv-empty', q ? 'Nič sa nenašlo.' : 'Zatiaľ žiadne konverzácie.')); return; }
+  let last = '';
+  for (const c of convs) {
+    const lab = dayLabel(c.updated);
+    if (lab !== last) { list.append(el('div', 'conv-label', lab)); last = lab; }
+    const row = el('div', 'conv' + (c.id === state.activeId ? ' active' : ''));
+    const title = el('button', 'conv-title', c.title); title.title = c.title;
+    title.addEventListener('click', () => { state.activeId = c.id; save(); paintAll(); nav(false); });
+    const ren = el('button', 'ico', '✎'); ren.title = 'Premenovať'; ren.setAttribute('aria-label', 'Premenovať konverzáciu');
+    ren.addEventListener('click', () => {
+      const inp = el('input', 'rename'); inp.value = c.title; inp.maxLength = 80;
+      let done = false;
+      const commit = (keep) => { if (done) return; done = true; if (keep && inp.value.trim()) { c.title = inp.value.trim(); save(); } paintList(); paintTitle(); };
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') commit(true); if (e.key === 'Escape') commit(false); });
+      inp.addEventListener('blur', () => commit(true));
+      title.replaceWith(inp); inp.focus(); inp.select();
+    });
+    const del = el('button', 'ico', '🗑'); del.title = 'Zmazať'; del.setAttribute('aria-label', 'Zmazať konverzáciu');
+    del.addEventListener('click', () => {
+      if (!del.classList.contains('armed')) {
+        del.classList.add('armed'); del.textContent = 'Zmazať?';
+        setTimeout(() => { if (del.isConnected) { del.classList.remove('armed'); del.textContent = '🗑'; } }, 3000);
+        return;
+      }
+      if (busy && busy.convId === c.id) busy.abort.abort();
+      state.convs = state.convs.filter((x) => x.id !== c.id);
+      if (state.activeId === c.id) state.activeId = state.convs[0]?.id || null;
+      if (!state.activeId) return newConv();
+      save(); paintAll();
+    });
+    row.append(title, ren, del); list.append(row);
+  }
+}
+function paintTitle() { const c = active(); $('topTitle').textContent = c ? c.title : 'Nová konverzácia'; document.title = c && c.messages.length ? `${c.title} · Chytrák` : 'Chytrák'; }
+$('newBtn').addEventListener('click', () => { newConv(); nav(false); });
+$('search').addEventListener('input', (e) => { query = e.target.value.trim(); paintList(); });
+function nav(open) { $('app').classList.toggle('nav-open', open); }
+$('menuBtn').addEventListener('click', () => nav(true));
+$('scrim').addEventListener('click', () => nav(false));
+
+/* ---------- rendering ---------- */
+function renderMd(target, text) {
+  if (window.marked && window.DOMPurify) {
+    target.classList.remove('plain');
+    target.innerHTML = DOMPurify.sanitize(marked.parse(text, { breaks: true, gfm: true }), { FORBID_TAGS: ['style', 'form', 'input', 'img'] });
+    for (const a of target.querySelectorAll('a')) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+  } else { target.classList.add('plain'); target.textContent = text; }
+}
+function botNode(m, isLast) {
+  const wrap = el('div', 'msg bot');
+  const logo = el('div', 'logo sm');
+  const body = el('div', 'body');
+  body.append(el('div', 'who', 'Chytrák'));
+  let think = null, thinkTxt = null;
+  if (m.reasoning) {
+    think = el('details', 'think');
+    think.append(el('summary', null, 'Úvahy modelu'));
+    thinkTxt = el('div', null, m.reasoning); think.append(thinkTxt); body.append(think);
+  }
+  const md = el('div', 'md');
+  if (m.content) renderMd(md, m.content);
+  else if (m.pending) { const d = el('div', 'dots'); d.append(el('i'), el('i'), el('i')); md.append(d); }
+  body.append(md);
+  if (m.error) body.append(el('div', 'err', m.error));
+  if (m.cut) body.append(el('div', 'err', 'Odpoveď narazila na limit dĺžky. Napíšte „pokračuj“.'));
+  if (!m.pending) {
+    const meta = el('div', 'meta');
+    if (m.content) {
+      const copy = el('button', null, 'Kopírovať');
+      copy.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(m.content); copy.textContent = 'Skopírované'; setTimeout(() => { copy.textContent = 'Kopírovať'; }, 1500); }
+        catch { toast('Kopírovanie sa nepodarilo.'); }
+      });
+      meta.append(copy);
+    }
+    if (isLast) { const re = el('button', null, 'Skúsiť znova'); re.addEventListener('click', regenerate); meta.append(re); }
+    const info = modelInfo(m.model);
+    const bits = [];
+    if (info) bits.push(info.name);
+    if (m.effort) bits.push(EFFORT_LABEL[m.effort]);
+    if (m.usage) { bits.push(`${fmtInt((m.usage.in || 0) + (m.usage.out || 0))} tokenov`); if (m.usage.cost != null) bits.push(`${m.usage.cost < 0.01 ? m.usage.cost.toFixed(4) : m.usage.cost.toFixed(3)} $`); }
+    if (bits.length) meta.append(el('span', null, bits.join(' · ')));
+    body.append(meta);
+  }
+  wrap.append(logo, body);
+  return { wrap, md, body, think, thinkTxt };
+}
+function paintThread() {
+  const box = $('threadInner'); box.textContent = '';
+  const c = active();
+  if (!c || !c.messages.length) {
+    const hero = el('div', 'hero');
+    hero.append(el('div', 'logo'));
+    const h = el('h2'); h.append('Hej! Som ', el('em', null, 'Chytrák'), '.'); hero.append(h);
+    hero.append(el('p', null, 'Pomôžem s textami, dokumentmi a otázkami z bežnej úradnej agendy. Odpovedám po slovensky.'));
+    const tips = el('div', 'tips');
+    for (const [t, s, prompt] of TIPS) {
+      const b = el('button', 'tip'); b.append(el('b', null, t), el('span', null, s));
+      b.addEventListener('click', () => { const i = $('input'); i.value = prompt; grow(); i.focus(); i.setSelectionRange(i.value.length, i.value.length); });
+      tips.append(b);
+    }
+    hero.append(tips); box.append(hero);
+    return;
+  }
+  c.messages.forEach((m, i) => {
+    if (m.role === 'user') {
+      const w = el('div', 'msg user'); const b = el('div', 'bubble', m.content);
+      if (m.attached && m.attached.length) b.append(el('span', 'att', '📎 ' + m.attached.join(', ')));
+      w.append(b); box.append(w);
+    } else {
+      const n = botNode(m, i === c.messages.length - 1 && !busy);
+      if (m.pending) live = n;
+      box.append(n.wrap);
+    }
+  });
+  scrollDown(true);
+}
+function paintChips() {
+  const c = active(); const box = $('chips'); box.textContent = '';
+  const docs = c ? c.docs : [];
+  box.hidden = !docs.length;
+  for (const d of docs) {
+    const chip = el('span', 'chip');
+    const nm = el('span', null, d.name); nm.title = d.name;
+    chip.append(nm, el('small', null, `${fmtInt(d.text.length)} znakov${d.truncated ? ', skrátené' : ''}`));
+    const x = el('button', null, '×'); x.setAttribute('aria-label', `Odobrať ${d.name}`);
+    x.addEventListener('click', () => { c.docs = c.docs.filter((y) => y.id !== d.id); save(); paintChips(); });
+    chip.append(x); box.append(chip);
+  }
+}
+function paintSend() {
+  const b = $('sendBtn'); const mine = busy && busy.convId === state.activeId;
+  b.textContent = mine ? 'Zastaviť' : 'Odoslať'; b.classList.toggle('stop', !!mine);
+  b.disabled = !!busy && !mine;
+}
+function paintAll() { paintList(); paintTitle(); paintThread(); paintChips(); paintSend(); paintPicker(); }
+function nearBottom() { const t = $('thread'); return t.scrollHeight - t.scrollTop - t.clientHeight < 120; }
+function scrollDown(force) { const t = $('thread'); if (force || nearBottom()) t.scrollTop = t.scrollHeight; }
+
+/* ---------- chat ---------- */
+let live = null;        // DOM handles of the message being streamed
+let raf = 0;
+function paintLive(m) {
+  if (raf) return;
+  raf = requestAnimationFrame(() => {
+    raf = 0;
+    if (!live || !live.wrap.isConnected) return;
+    const stick = nearBottom();
+    if (m.reasoning) {
+      if (!live.think) {
+        live.think = el('details', 'think'); live.think.open = true;
+        live.think.append(el('summary', null, 'Úvahy modelu'));
+        live.thinkTxt = el('div'); live.think.append(live.thinkTxt);
+        live.body.insertBefore(live.think, live.md);
+      }
+      live.thinkTxt.textContent = m.reasoning;
+      if (!m.content) live.thinkTxt.scrollTop = live.thinkTxt.scrollHeight;
+    }
+    if (m.content) { if (live.think && live.think.open && !live.closed) { live.think.open = false; live.closed = true; } renderMd(live.md, m.content); }
+    if (stick) scrollDown(true);
+  });
+}
+async function run(conv) {
+  const effort = effortFor(modelInfo(state.model));
+  const m = { role: 'assistant', content: '', reasoning: '', model: state.model, effort, pending: true };
+  const history = conv.messages.filter((x) => x.content && !x.pending).map((x) => ({ role: x.role, content: x.content }));
+  conv.messages.push(m); conv.updated = Date.now();
+  const abort = new AbortController();
+  busy = { abort, convId: conv.id };
+  paintAll();
+  try {
+    const r = await api('/api/chat', { model: state.model, effort, messages: history, docs: conv.docs.map((d) => ({ name: d.name, text: d.text })) }, abort.signal);
+    if (r.status === 401) { busy = null; conv.messages.pop(); save(); return showLogin('Prístupový kód už neplatí.'); }
+    if (!r.ok || !r.body) { let e = 'Chyba servera.'; try { e = (await r.json()).error || e; } catch {} throw new Error(e); }
+    const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = '';
+    for (;;) {
+      const { done, value } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf('\n\n')) >= 0) {
+        const line = buf.slice(0, i); buf = buf.slice(i + 2);
+        if (!line.startsWith('data:')) continue;
+        let ev; try { ev = JSON.parse(line.slice(5)); } catch { continue; }
+        if (ev.t === 'c') { m.content += ev.d; if (state.activeId === conv.id) paintLive(m); }
+        else if (ev.t === 'r') { m.reasoning += ev.d; if (state.activeId === conv.id) paintLive(m); }
+        else if (ev.t === 'usage') m.usage = { in: ev.in, out: ev.out, think: ev.think, cost: ev.cost };
+        else if (ev.t === 'cut') m.cut = true;
+        else if (ev.t === 'error') m.error = ev.d;
+      }
+    }
+    if (!m.content && !m.error) m.error = 'Model nevrátil žiadnu odpoveď. Skúste to znova alebo zvoľte iný model.';
+  } catch (e) {
+    if (e.name === 'AbortError') { if (!m.content) m.error = 'Zastavené.'; }
+    else m.error = e.message && !/fetch|network/i.test(e.message) ? e.message : 'Spojenie zlyhalo. Skúste to znova.';
+  }
+  delete m.pending; if (!m.reasoning) delete m.reasoning;
+  busy = null; live = null; conv.updated = Date.now();
+  save(); paintAll(); refreshBudget();
+}
+function send() {
+  if (busy) { if (busy.convId === state.activeId) busy.abort.abort(); return; }
+  const inp = $('input'); const text = inp.value.trim();
+  if (!text) return;
+  let c = active(); if (!c) { newConv(); c = active(); }
+  const sent = new Set(c.messages.flatMap((x) => x.attached || []));
+  const fresh = c.docs.map((d) => d.name).filter((n) => !sent.has(n));
+  const um = { role: 'user', content: text }; if (fresh.length) um.attached = fresh;
+  if (!c.messages.length) c.title = text.replace(/\s+/g, ' ').slice(0, 48) + (text.length > 48 ? '…' : '');
+  c.messages.push(um);
+  inp.value = ''; grow();
+  run(c);
+}
+function regenerate() {
+  const c = active(); if (!c || busy) return;
+  while (c.messages.length && c.messages[c.messages.length - 1].role === 'assistant') c.messages.pop();
+  if (c.messages.length) run(c);
+}
+function grow() { const i = $('input'); i.style.height = 'auto'; i.style.height = Math.min(i.scrollHeight, 220) + 'px'; }
+$('input').addEventListener('input', grow);
+$('input').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy) send(); } });
+$('sendBtn').addEventListener('click', send);
+
+/* ---------- documents ---------- */
+function loadScript(src) {
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('load')); document.head.append(s); });
+}
+let pdfjs = null;
+async function readPdf(file) {
+  if (!pdfjs) { pdfjs = await import(PDFJS + 'pdf.min.mjs'); pdfjs.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs'; }
+  const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+  let out = '', real = 0;
+  for (let p = 1; p <= pdf.numPages && out.length < DOC_MAX; p++) {
+    const tc = await (await pdf.getPage(p)).getTextContent();
+    let page = '';
+    for (const it of tc.items) { page += it.str; if (it.hasEOL) page += '\n'; else if (it.str && !it.str.endsWith(' ')) page += ' '; }
+    page = page.trim(); real += page.length;
+    out += `[strana ${p}]\n${page}\n\n`;
+  }
+  return real < 20 ? '' : out.trim();   // no text layer = probably a scan
+}
+async function readDocx(file) {
+  if (!window.mammoth) await loadScript(MAMMOTH);
+  return (await window.mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() })).value;
+}
+async function addFiles(files) {
+  let c = active(); if (!c) { newConv(); c = active(); }
+  for (const f of files) {
+    const name = f.name; const ext = (name.split('.').pop() || '').toLowerCase();
+    if (f.size > 20 * 1024 * 1024) { toast(`${name}: súbor je väčší než 20 MB.`); continue; }
+    if (c.docs.length >= 8) { toast('V jednej konverzácii môže byť najviac 8 dokumentov.'); break; }
+    toast(`Čítam ${name}…`, 30000);
+    let text = '';
+    try {
+      if (ext === 'pdf' || f.type === 'application/pdf') text = await readPdf(f);
+      else if (ext === 'docx') text = await readDocx(f);
+      else if (['doc', 'xlsx', 'xls', 'pptx', 'ppt', 'odt', 'zip', 'png', 'jpg', 'jpeg', 'gif'].includes(ext)) { toast(`${name}: tento formát demo nevie čítať. Skúste PDF, DOCX alebo TXT.`); continue; }
+      else text = await f.text();
+    } catch { toast(`${name}: dokument sa nepodarilo prečítať.`); continue; }
+    text = text.replace(/\u0000/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    if (text.length < 20) { toast(`${name}: v dokumente nie je čitateľný text (možno je to sken).`); continue; }
+    const used = c.docs.reduce((s, d) => s + d.text.length, 0);
+    const room = Math.min(DOC_MAX, server.limits.docChars - used);
+    if (room < 500) { toast('Limit textu z dokumentov v tejto konverzácii je vyčerpaný.'); break; }
+    const truncated = text.length > room;
+    c.docs.push({ id: uid(), name, text: text.slice(0, room), truncated });
+    toast(truncated ? `${name}: priložené, text je skrátený na ${fmtInt(room)} znakov.` : `${name}: priložené.`, 2500);
+  }
+  save(); paintChips(); $('input').focus();
+}
+$('attachBtn').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', (e) => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) addFiles(fs); });
+let dragDepth = 0;
+const hasFiles = (e) => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+$('main').addEventListener('dragenter', (e) => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth++; $('drop').hidden = false; });
+$('main').addEventListener('dragover', (e) => { if (hasFiles(e)) e.preventDefault(); });
+$('main').addEventListener('dragleave', (e) => { if (!hasFiles(e)) return; dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) $('drop').hidden = true; });
+$('main').addEventListener('drop', (e) => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth = 0; $('drop').hidden = true; addFiles([...e.dataTransfer.files]); });
+
+/* ---------- export ---------- */
+$('exportBtn').addEventListener('click', () => {
+  const c = active(); if (!c || !c.messages.length) return toast('Konverzácia je prázdna.');
+  let md = `# ${c.title}\n\nChytrák (demo), ${new Date(c.created).toLocaleString('sk-SK')}\n\n`;
+  if (c.docs.length) md += `Priložené dokumenty: ${c.docs.map((d) => d.name).join(', ')}\n\n`;
+  for (const m of c.messages) md += `## ${m.role === 'user' ? 'Používateľ' : 'Chytrák' + (modelInfo(m.model) ? ` (${modelInfo(m.model).vendor})` : '')}\n\n${m.content || m.error || ''}\n\n`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown;charset=utf-8' }));
+  a.download = (c.title.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 50) || 'konverzacia') + '.md';
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
+/* ---------- boot ---------- */
+function start() {
+  $('login').hidden = true; $('app').hidden = false;
+  for (const c of state.convs) for (const m of c.messages) delete m.pending;
+  if (!modelInfo(state.model)) state.model = server.models[0]?.id || null;
+  if (!active()) { if (state.convs.length) state.activeId = state.convs[0].id; else return (newConv(), paintBudget()); }
+  paintAll(); paintBudget(); $('input').focus();
+}
+(async () => {
+  load();
+  let saved = ''; try { saved = localStorage.getItem(LS_CODE) || ''; } catch {}
+  if (!saved) return showLogin('');
+  try { if (await tryLogin(saved)) start(); else showLogin(''); }
+  catch { showLogin('Server neodpovedá. Skúste to o chvíľu.'); }
+})();
+})();
+</script>
+</body>
+</html>
