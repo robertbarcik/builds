@@ -1,0 +1,16 @@
+Ignoring 9 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["/Users/robertbarcik/git-repos/builds"].hasTrustDialogAccepted: true in /Users/robertbarcik/.claude.json.
+Prehľad je hotový, stránka zverejnená a dokument uložený na Google Drive. Zverejnenú stránku ani Word dokument som si po nahratí neotvoril, vychádzam z hlásení oboch skriptov.
+
+- **Stránka:** https://demos.barcik.training/hr-prehlad.html
+- **Dokument na Drive:** `prehlad_pre_vedenie.docx` v priečinku `ukazka_claude_code`
+- **Lokálne súbory:** `prehlad_pre_vedenie.md` a `prehlad.html`
+
+**Čo som zistil:**
+
+1. Najčastejším hlavným dôvodom odchodu je mzda a odmeňovanie (7 z 30 pohovorov). Za ňou sú tri rovnako silné témy po 4 pohovoroch: kariérny rast, nástup a nábor, vedenie a komunikácia.
+2. Naprieč témami sa opakuje, že firma na žiadosť neodpovedala alebo odpovedala neskoro (6 pohovorov). Ďalších 5 ľudí samo povedalo, za akých podmienok by zostali alebo sa vrátili.
+3. Navrhujem tri opatrenia: porovnať mzdy s trhom a nečakať na ročný termín, zaviesť záväzný zoznam pre nástup a skúšobnú dobu, a určiť lehoty na odpoveď spolu s písomnými dohodami.
+
+**Ako čítať počty:** každý pohovor som zaradil raz, podľa hlavného dôvodu, takže témy dávajú spolu 30. Opakujúce sa témy pokrývajú 27 pohovorov, ojedinelé hlasy sú 3 (materská, dôchodok, zmluva na dobu určitú). Zaradenie je môj úsudok z krátkych poznámok, pri inom zaradení by sa počty posunuli o jeden až dva.
+
+**Čo sa nedá overiť:** čísla o mzdách sú len tvrdenia odchádzajúcich, vyjadrenie nadriadených chýba. Bez dátumov a počtu zamestnancov sa nedá povedať, aká je fluktuácia ani ktoré oddelenie je zasiahnuté viac. Citáty sú doslovné vety z poznámok HR, nie priame výroky zamestnancov.

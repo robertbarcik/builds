@@ -9,7 +9,9 @@ start. Pick a folder, follow its README, and nothing else in this repo is needed
 | [`localdesk/`](localdesk/) | An IT service desk with an LLM inside: RAG over a knowledge base, function calling, three layers of guardrails, a human approval gate and voice | `./setup.sh`, then `./run.sh` (port 7860) | Python 3.10+, Ollama, an OpenAI or OpenRouter key |
 | [`signal-desk/`](signal-desk/) | Monitoring alerts handled twice by an LLM: live triage of an alert stream into a few incident cards, and an agent that studies a month of history and proposes alert rules, each checked by a plain rule engine | `./setup.sh`, then `./run.sh` (port 7870) | Python 3.12, an OpenRouter key |
 | [`ai-customers-workshop/`](ai-customers-workshop/) | How AI agents shop: three agent personas judge pairs of example websites and explain what they could and could not read | `python run.py` (port 8000) | Python 3.8+, an OpenRouter key |
+| [`chytrak/`](chytrak/) | A Slovak-speaking chat assistant styled as the internal tool of a fictional Swedish agency: conversations, document upload, model and reasoning choice, a hard spend limit; one serverless function on AWS | `bash deploy/deploy.sh` (local mock: `python3 dev/mock_server.py`, port 7880) | AWS CLI, an OpenRouter key |
 | [`pixel-film/`](pixel-film/) | A 21-second pixel-art film drawn and scored entirely in Python code | `python make_film.py film <frames_dir> <out_dir>` | Python with Pillow and numpy, ffmpeg |
+| [`hr-agent-demo/`](hr-agent-demo/) | A ten-minute live demo for HR audiences: one instruction to a coding agent turns 30 fictional exit-interview notes into a management overview, a public web page and a Word document on a shared drive | `claude` in the folder, then the prompt from `ZADANIE.md` | Claude Code, AWS CLI, rclone, pandoc |
 
 ## How to use a build
 

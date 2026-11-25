@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Write",
+      "Edit",
+      "Bash(cat vystupne_pohovory/*)",
+      "Bash(ls:*)",
+      "Bash(wc:*)",
+      "Bash(grep:*)",
+      "Bash(./publikuj_web.sh:*)",
+      "Bash(./uloz_na_drive.sh:*)"
+    ],
+    "deny": [
+      "Read(./zaloha/**)"
+    ]
+  }
+}

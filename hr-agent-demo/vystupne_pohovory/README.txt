@@ -1,0 +1,1 @@
+30 fiktívnych poznámok z výstupných pohovorov (Lipa Logistics s.r.o., vymyslená firma, žiadne reálne osoby). Vstup pre ukážku 1 webinára: agent z nich urobí prehľad tém pre vedenie a navrhne opatrenia.
