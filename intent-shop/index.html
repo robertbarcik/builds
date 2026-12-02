@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>krok · a shoe shop with no filters</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { background: #0b0b0c; color: #fff; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow: hidden; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; padding: 0; }
+  input:focus, button:focus { outline: none; }
+  button:focus-visible { outline: 2px solid rgba(255, 255, 255, .7); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  .stage { height: 100dvh; display: grid; place-items: center; }
+  .phone { position: relative; width: 100vw; height: 100dvh; overflow: hidden; background: #111; isolation: isolate; }
+  @media (min-width: 620px) {
+    .phone { width: min(430px, calc((100dvh - 40px) * .48)); height: min(900px, calc(100dvh - 40px)); border-radius: 46px; box-shadow: 0 0 0 10px #1b1b1d, 0 0 0 11px #303033, 0 40px 120px rgba(0, 0, 0, .7); }
+  }
+  .aside { position: fixed; left: 36px; bottom: 34px; max-width: 250px; font-size: 12.5px; line-height: 1.55; color: #77777c; display: none; }
+  .aside b { color: #c9c9cf; font-weight: 600; }
+  .aside kbd { font: 11px ui-monospace, Menlo, monospace; border: 1px solid #3a3a3e; border-radius: 4px; padding: 1px 5px; color: #b5b5bb; }
+  @media (min-width: 1080px) { .aside { display: block; } }
+
+  /* ---------- start ---------- */
+  .start { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 22px 108px; transition: opacity .5s, visibility .5s; }
+  .start.off { opacity: 0; visibility: hidden; }
+  .start .bg { position: absolute; inset: 0; z-index: -1; }
+  .start .bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; animation: cycle 20s infinite; }
+  .start .bg img:nth-child(2) { animation-delay: 5s; } .start .bg img:nth-child(3) { animation-delay: 10s; } .start .bg img:nth-child(4) { animation-delay: 15s; }
+  @keyframes cycle { 0% { opacity: 0; transform: scale(1.04); } 6%, 25% { opacity: 1; } 31%, 100% { opacity: 0; transform: scale(1.12); } }
+  .start .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, .28) 0%, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, .55) 58%, rgba(0, 0, 0, .9) 100%); }
+  .start h1 { margin: 0; font-size: 44px; line-height: .98; letter-spacing: -.045em; font-weight: 700; }
+  .start p { margin: 12px 0 20px; font-size: 16px; line-height: 1.4; color: rgba(255, 255, 255, .78); max-width: 19em; }
+  .ideas { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .ideas button { background: rgba(255, 255, 255, .14); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, .16); border-radius: 99px; padding: 10px 16px; font-size: 14.5px; text-align: left; transition: background .2s, transform .15s; }
+  .ideas button:hover { background: rgba(255, 255, 255, .26); }
+  .ideas button:active { transform: scale(.97); }
+
+  /* ---------- top bar ---------- */
+  .top { position: absolute; top: 0; left: 0; right: 0; z-index: 8; padding: 18px 16px 30px; display: grid; grid-template-columns: 1fr auto; gap: 10px 12px; align-items: center; pointer-events: none; background: linear-gradient(180deg, rgba(0, 0, 0, .42), rgba(0, 0, 0, 0)); }
+  .top > * { pointer-events: auto; }
+  .mark { font-size: 21px; font-weight: 800; letter-spacing: -.06em; }
+  .mark i { font-style: normal; color: #ff3b5c; }
+  .likes { display: flex; align-items: center; gap: 6px; background: rgba(0, 0, 0, .38); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 99px; padding: 7px 12px 7px 10px; font-size: 14px; font-weight: 600; transition: transform .2s; }
+  .likes svg { width: 17px; height: 17px; fill: #ff3b5c; }
+  .likes.bump { animation: bump .45s; }
+  @keyframes bump { 40% { transform: scale(1.22); } }
+  .tuned { grid-column: 1 / -1; justify-self: start; max-width: 100%; display: flex; align-items: flex-start; gap: 8px; text-align: left; background: rgba(0, 0, 0, .38); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 16px; padding: 8px 13px 9px 11px; font-size: 13.5px; line-height: 1.3; font-weight: 500; position: relative; overflow: hidden; }
+  .tuned .spark { color: #ffd35c; flex: none; }
+  .tuned.busy::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .28) 50%, transparent 70%); animation: sweep 1.1s infinite; }
+  @keyframes sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+  /* ---------- feed ---------- */
+  .feed { position: absolute; inset: 0; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain; }
+  .feed::-webkit-scrollbar { display: none; }
+  .card { position: relative; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; background: #1a1a1c; }
+  /* the photo sits 13% high so the shoe clears the text; the card colour, sampled from the photo's own backdrop, fills the strip below */
+  .card img.photo { position: absolute; left: 0; top: -13%; width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.2, .8, .2, 1), opacity .4s; }
+  .card.out img.photo { transform: scale(.86) rotate(-3deg); opacity: .25; }
+  .card.out .info, .card.out .rail { opacity: 0; }
+  .card .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, .46) 70%, rgba(0, 0, 0, .86) 100%); pointer-events: none; }
+  .info { position: absolute; left: 20px; right: 84px; bottom: 96px; transition: opacity .3s; animation: up .55s cubic-bezier(.2, .8, .2, 1) backwards; }
+  @keyframes up { from { opacity: 0; transform: translateY(16px); } }
+  .kicker { font-size: 11.5px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; color: rgba(255, 255, 255, .72); display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+  .near { letter-spacing: .04em; text-transform: none; background: rgba(255, 211, 92, .22); color: #ffe08a; border-radius: 99px; padding: 2px 8px; font-size: 11px; }
+  .info h2 { margin: 6px 0 8px; font-size: 38px; line-height: .98; letter-spacing: -.04em; font-weight: 700; }
+  .info h2.long { font-size: 29px; line-height: 1.02; }
+  .why { margin: 0; font-size: 16.5px; line-height: 1.32; font-weight: 500; }
+  .why i { font-style: normal; color: #ffd35c; margin-right: 4px; }
+  .meta { display: flex; align-items: baseline; gap: 12px; margin-top: 11px; }
+  .price { font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+  .blurb { font-size: 13px; color: rgba(255, 255, 255, .66); line-height: 1.3; }
+  .rail { position: absolute; right: 14px; bottom: 104px; display: flex; flex-direction: column; align-items: center; gap: 16px; transition: opacity .3s; }
+  .rail button { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; letter-spacing: .02em; color: rgba(255, 255, 255, .9); text-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
+  .rail .disc { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: rgba(0, 0, 0, .34); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: transform .18s, background .2s; }
+  .rail button:active .disc { transform: scale(.84); }
+  .rail svg { width: 25px; height: 25px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .rail .heart .disc { width: 60px; height: 60px; }
+  .rail .heart svg { width: 30px; height: 30px; transition: fill .2s, stroke .2s; }
+  .rail .heart.on svg { fill: #ff3b5c; stroke: #ff3b5c; animation: pop .45s cubic-bezier(.3, 1.8, .5, 1); }
+  .rail .heart.on .disc { background: rgba(255, 255, 255, .95); }
+  .rail .bag.on .disc { background: #fff; } .rail .bag.on svg { stroke: #111; }
+  @keyframes pop { 0% { transform: scale(.5); } 60% { transform: scale(1.25); } }
+  .burst { position: absolute; width: 96px; height: 96px; margin: -48px 0 0 -48px; fill: #ff3b5c; pointer-events: none; z-index: 4; filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .35)); animation: burst .9s cubic-bezier(.2, .8, .2, 1) forwards; }
+  @keyframes burst { 0% { transform: scale(.2) rotate(-14deg); opacity: 0; } 25% { transform: scale(1.15) rotate(-8deg); opacity: 1; } 70% { transform: scale(1) translateY(-10px) rotate(-8deg); opacity: 1; } 100% { transform: scale(1.1) translateY(-70px) rotate(-8deg); opacity: 0; } }
+  .end { display: flex; flex-direction: column; justify-content: center; padding: 0 28px 60px; background: #111; }
+  .end h2 { margin: 0 0 10px; font-size: 32px; letter-spacing: -.04em; line-height: 1; }
+  .end p { margin: 0 0 20px; color: #a0a0a6; font-size: 15.5px; line-height: 1.45; }
+  .end button { align-self: flex-start; background: #fff; color: #111; border-radius: 99px; padding: 12px 18px; font-weight: 600; font-size: 14.5px; }
+
+  /* ---------- reading overlay ---------- */
+  .reading { position: absolute; inset: 0; z-index: 7; background: #111; display: flex; flex-direction: column; justify-content: center; padding: 0 26px 60px; transition: opacity .45s, visibility .45s; }
+  .reading.off { opacity: 0; visibility: hidden; }
+  .reading q { quotes: "“" "”"; font-size: 30px; line-height: 1.1; letter-spacing: -.035em; font-weight: 700; }
+  .reading span { margin-top: 18px; color: #9a9aa0; font-size: 15px; display: flex; align-items: center; gap: 10px; }
+  .dots { display: inline-flex; gap: 5px; }
+  .dots i { width: 7px; height: 7px; border-radius: 50%; background: #ffd35c; animation: dot 1s infinite; }
+  .dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
+  @keyframes dot { 0%, 60%, 100% { opacity: .25; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-4px); } }
+
+  /* ---------- composer ---------- */
+  .composer { position: absolute; left: 12px; right: 12px; bottom: 16px; z-index: 9; display: flex; align-items: center; gap: 4px; background: rgba(22, 22, 24, .78); backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4); border: 1px solid rgba(255, 255, 255, .14); border-radius: 99px; padding: 5px 5px 5px 20px; transition: border-color .2s; }
+  .composer:focus-within { border-color: rgba(255, 255, 255, .5); }
+  .composer input { flex: 1; min-width: 0; border: 0; background: none; padding: 13px 0; font-size: 16px; }
+  .composer input::placeholder { color: rgba(255, 255, 255, .5); }
+  .composer button { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+  .composer svg { width: 21px; height: 21px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .composer .go { background: #fff; opacity: .25; transition: opacity .2s; } .composer .go svg { stroke: #111; }
+  .composer.has .go { opacity: 1; }
+  .composer .mic.live { background: #ff3b5c; animation: bump 1s infinite; }
+
+  /* ---------- toast + sheets ---------- */
+  .toast { position: absolute; left: 14px; right: 14px; top: 122px; z-index: 10; display: flex; gap: 8px; background: rgba(255, 255, 255, .96); color: #111; border-radius: 18px; padding: 12px 14px; font-size: 14px; line-height: 1.35; font-weight: 500; box-shadow: 0 12px 40px rgba(0, 0, 0, .4); opacity: 0; transform: translateY(-14px) scale(.97); transition: .35s cubic-bezier(.2, .8, .2, 1); pointer-events: none; }
+  .toast.on { opacity: 1; transform: none; }
+  .toast i { font-style: normal; color: #e0a100; }
+  .veil { position: absolute; inset: 0; z-index: 20; background: rgba(0, 0, 0, .5); opacity: 0; visibility: hidden; transition: .3s; }
+  .veil.on { opacity: 1; visibility: visible; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 21; max-height: 82%; display: flex; flex-direction: column; background: #18181a; border-radius: 26px 26px 0 0; padding: 10px 18px 22px; transform: translateY(105%); transition: transform .4s cubic-bezier(.2, .9, .2, 1); }
+  .sheet.on { transform: none; }
+  .sheet::before { content: ""; width: 38px; height: 4px; border-radius: 4px; background: #45454a; align-self: center; margin-bottom: 14px; flex: none; }
+  .sheet h3 { margin: 0 0 4px; font-size: 22px; letter-spacing: -.03em; }
+  .sheet .sub { margin: 0 0 14px; font-size: 14px; line-height: 1.4; color: #a8a8ae; }
+  .sheet .sub i { font-style: normal; color: #ffd35c; }
+  .sheet .body { overflow-y: auto; scrollbar-width: none; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile { position: relative; border-radius: 16px; overflow: hidden; background: #222; }
+  .tile img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 56%; }
+  .tile div { padding: 9px 10px 10px; font-size: 13px; line-height: 1.25; }
+  .tile b { display: block; font-weight: 600; }
+  .tile span { color: #a8a8ae; }
+  .tile .x { position: absolute; top: 7px; right: 7px; width: 28px; height: 28px; border-radius: 50%; background: rgba(0, 0, 0, .5); font-size: 13px; }
+  .tile .add { display: block; width: 100%; margin-top: 8px; padding: 7px; border-radius: 99px; background: #2e2e32; font-size: 12.5px; font-weight: 600; }
+  .tile .add.on { background: #fff; color: #111; }
+  .empty { color: #8a8a90; font-size: 14.5px; line-height: 1.5; padding: 6px 0 12px; }
+  .said { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .said div { display: flex; align-items: center; gap: 8px; background: #26262a; border-radius: 16px 16px 16px 5px; padding: 9px 8px 9px 13px; font-size: 14.5px; line-height: 1.3; }
+  .said button { width: 24px; height: 24px; border-radius: 50%; background: #3a3a40; font-size: 11px; flex: none; }
+  .sheet .actions { display: flex; gap: 8px; margin-top: 16px; flex: none; }
+  .sheet .actions button { background: #2e2e32; border-radius: 99px; padding: 11px 16px; font-size: 14px; font-weight: 600; }
+  .sheet .actions .main { background: #fff; color: #111; }
+
+  /* ---------- what the model saw ---------- */
+  .dbg-btn { position: fixed; right: 20px; bottom: 20px; z-index: 40; border: 1px solid #3a3a3e; border-radius: 8px; padding: 7px 10px; font: 12px ui-monospace, Menlo, monospace; color: #8c8c92; display: none; }
+  .dbg-btn:hover { color: #fff; border-color: #fff; }
+  .dbg { position: fixed; right: 20px; top: 20px; bottom: 62px; z-index: 40; width: min(420px, calc(50vw - 250px)); overflow: auto; margin: 0; padding: 16px; border-radius: 12px; background: #131315; border: 1px solid #2c2c30; color: #b9f5c7; font: 11.5px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; word-break: break-word; }
+  @media (min-width: 1080px) { .dbg-btn { display: block; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; transition-duration: .01s !important; } }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone" id="phone">
+    <div class="feed" id="feed"></div>
+
+    <div class="top" id="top" hidden>
+      <div class="mark">krok<i>.</i></div>
+      <button class="likes" id="likes" aria-label="Shoes you are interested in"><svg viewBox="0 0 24 24"><path d="M12 20.5l-1.3-1.2C5.4 14.5 2.5 11.9 2.5 8.6 2.5 6 4.5 4 7.1 4c1.5 0 2.9.7 3.9 1.8L12 6.9l1-1.1C14 4.7 15.4 4 16.9 4c2.6 0 4.6 2 4.6 4.6 0 3.3-2.9 5.9-8.2 10.7L12 20.5z"/></svg><span id="likeCount">0</span></button>
+      <button class="tuned" id="tuned"><span class="spark">✦</span><span id="tunedText"></span></button>
+    </div>
+
+    <div class="reading off" id="reading"><q id="readingText"></q><span><span class="dots"><i></i><i></i><i></i></span>working out what you mean</span></div>
+
+    <div class="start" id="start">
+      <div class="bg"><img src="images/orbit-88-rose.jpg" alt=""><img src="images/norda-glide.jpg" alt=""><img src="images/lumo-canvas-sun.jpg" alt=""><img src="images/pelle-verde.jpg" alt=""></div>
+      <div class="mark" style="position:absolute;top:18px;left:16px">krok<i>.</i></div>
+      <h1>What are you into?</h1>
+      <p>No filters, no categories. Say it the way you would say it to a friend.</p>
+      <div class="ideas" id="ideas"></div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <form class="composer" id="composer">
+      <input id="q" autocomplete="off" enterkeyhint="send" placeholder="I'm looking for…">
+      <button type="button" class="mic" id="mic" aria-label="Speak"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <button class="go" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+    </form>
+
+    <div class="veil" id="veil"></div>
+    <div class="sheet" id="likesSheet">
+      <h3>Interested in</h3>
+      <p class="sub" id="tasteLine"></p>
+      <div class="body"><div class="grid" id="likesGrid"></div></div>
+    </div>
+    <div class="sheet" id="saidSheet">
+      <h3>What you told me</h3>
+      <p class="sub">Take a line back and the feed retunes without it.</p>
+      <div class="body"><div class="said" id="saidList"></div></div>
+      <div class="actions"><button id="startOver">Start over</button><button class="main" id="closeSaid">Keep scrolling</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="aside"><b>krok.</b> A shoe shop from 2036 with no filters in it. You say what you want, a language model reads it and builds the feed. A heart means interest, not a purchase, and every heart or pass retunes what comes next.<br><br><kbd>↑</kbd> <kbd>↓</kbd> scroll · <kbd>H</kbd> heart · <kbd>X</kbd> not this</div>
+<button class="dbg-btn" id="dbgBtn">{ } what the model saw</button>
+<pre class="dbg" id="dbg" hidden></pre>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const HEART = 'M12 20.5l-1.3-1.2C5.4 14.5 2.5 11.9 2.5 8.6 2.5 6 4.5 4 7.1 4c1.5 0 2.9.7 3.9 1.8L12 6.9l1-1.1C14 4.7 15.4 4 16.9 4c2.6 0 4.6 2 4.6 4.6 0 3.3-2.9 5.9-8.2 10.7L12 20.5z';
+  const IDEAS = ['white and quiet, something for the office', 'I cycle to work and it rains a lot', 'something loud for a festival, under 100', 'my feet hurt after a ten-hour shift'];
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const euro = n => '€' + n;
+
+  const CAT = {};
+  const state = { said: [], hearted: [], passed: [], bag: [] };
+  let feed = [], taste = '', req = 0, debug = null, toastTimer, heartTimer;
+  const feedEl = $('feed');
+
+  // ---------- talking to the model ----------
+  async function askModel(exclude) {
+    const body = { said: state.said, hearted: state.hearted, passed: state.passed, exclude };
+    const r = await fetch('/api/feed', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json();
+    debug = { sent: body, got: j };
+    if (!r.ok) throw new Error(j.error || r.status);
+    return j;
+  }
+  // if the model cannot be reached the feed still moves, on plain word overlap
+  function roughGuess(exclude) {
+    const words = state.said.join(' ').toLowerCase().match(/[a-zà-ž]{3,}/g) || [];
+    const liked = state.hearted.map(id => CAT[id].type);
+    const items = Object.values(CAT).filter(s => !exclude.includes(s.id)).map(s => {
+      const text = JSON.stringify(s).toLowerCase();
+      return { id: s.id, fits: true, why: '', n: words.filter(w => text.includes(w)).length + (liked.includes(s.type) ? 1.5 : 0) };
+    }).sort((a, b) => b.n - a.n).slice(0, 10);
+    return { understood: 'Rough match on your words only. The model is unreachable right now.', taste: null, items };
+  }
+
+  const current = () => Math.min(feed.length, Math.max(0, Math.round(feedEl.scrollTop / feedEl.clientHeight)));
+
+  async function retune(fresh) {
+    const mine = ++req;
+    const kept = fresh ? [] : feed.slice(0, current() + 1).map(x => x.id);
+    const exclude = [...new Set(kept.concat(state.passed))];
+    $('tuned').classList.add('busy');
+    if (fresh) { $('readingText').textContent = state.said[state.said.length - 1]; $('reading').classList.remove('off'); $('start').classList.add('off'); }
+    let res;
+    try { res = await askModel(exclude); } catch (e) { console.warn(e); res = roughGuess(exclude); }
+    if (mine !== req) return;
+    $('tuned').classList.remove('busy');
+    apply(res, fresh);
+  }
+
+  function apply(res, fresh) {
+    const at = fresh ? -1 : current();
+    const keep = feed.slice(0, at + 1), keepIds = keep.map(x => x.id);
+    const next = (res.items || []).filter(x => CAT[x.id] && !keepIds.includes(x.id) && !state.passed.includes(x.id));
+    if (next.length || fresh) { feed = keep.concat(next); draw(at + 1); }
+    if (res.understood) $('tunedText').textContent = res.understood;
+    $('top').hidden = false;
+    if (fresh) { feedEl.scrollTop = 0; $('reading').classList.add('off'); $('q').placeholder = 'Tell the feed…'; }
+    if (res.taste && res.taste !== taste) { taste = res.taste; toast(taste, true); }
+    drawLikes(); drawDebug();
+  }
+
+  // ---------- the feed ----------
+  function draw(from) {
+    while (feedEl.children.length > from) feedEl.lastChild.remove();
+    feed.slice(from).forEach((x, i) => feedEl.appendChild(card(x, from + i)));
+    const end = document.createElement('section');
+    end.className = 'card end';
+    end.innerHTML = feed.length
+      ? '<h2>That is everything that fits.</h2><p>Tell me more about what you are after, or let me look a little further out.</p><button>Look further out</button>'
+      : '<h2>Nothing left.</h2><p>You passed on all of it. Say something new and I will start again.</p>';
+    const b = end.querySelector('button');
+    if (b) b.onclick = () => say('Show me more, a bit further from what I asked for.');
+    feedEl.appendChild(end);
+  }
+  function card(x, i) {
+    const s = CAT[x.id], el = document.createElement('section');
+    el.className = 'card'; el.dataset.id = s.id;
+    el.innerHTML =
+      '<img class="photo" src="images/' + s.id + '.jpg" alt="' + esc(s.brand + ' ' + s.name) + '"' + (i > 1 ? ' loading="lazy"' : '') + '>' +
+      '<div class="shade"></div>' +
+      '<div class="info"><div class="kicker">' + esc(s.type) + (x.fits === false ? '<span class="near">close, not exact</span>' : '') + '</div>' +
+      '<h2' + ((s.brand + s.name).length > 13 ? ' class="long"' : '') + '>' + esc(s.brand + ' ' + s.name) + '</h2>' +
+      '<p class="why"><i>✦</i>' + esc(x.why || s.blurb) + '</p>' +
+      '<div class="meta"><span class="price">' + euro(s.price) + '</span><span class="blurb">' + esc(x.why ? s.blurb : '') + '</span></div></div>' +
+      '<div class="rail">' +
+      '<button class="heart' + (state.hearted.includes(s.id) ? ' on' : '') + '" aria-label="Interested"><span class="disc"><svg viewBox="0 0 24 24"><path d="' + HEART + '"/></svg></span></button>' +
+      '<button class="pass" aria-label="Not this"><span class="disc"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span>not this</button>' +
+      '<button class="bag' + (state.bag.includes(s.id) ? ' on' : '') + '" aria-label="Add to bag"><span class="disc"><svg viewBox="0 0 24 24"><path d="M5.5 8h13l1 12.5h-15L5.5 8zM9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span>bag</button></div>';
+    el.querySelector('.photo').onload = e => { el.style.background = floorColour(e.target); };
+    el.querySelector('.heart').onclick = () => heart(s.id);
+    el.querySelector('.pass').onclick = () => pass(s.id);
+    el.querySelector('.bag').onclick = () => bag(s.id);
+    el.ondblclick = e => { if (e.target.closest('button')) return; burst(el, e); if (!state.hearted.includes(s.id)) heart(s.id); };
+    return el;
+  }
+  // average colour of the photo's bottom edge, so the card can continue the studio backdrop
+  function floorColour(img) {
+    try {
+      const c = document.createElement('canvas'); c.width = 8; c.height = 2;
+      const g = c.getContext('2d');
+      g.drawImage(img, 0, img.naturalHeight * 0.985, img.naturalWidth, img.naturalHeight * 0.015, 0, 0, 8, 2);
+      const d = g.getImageData(0, 0, 8, 2).data; let r = 0, gr = 0, b = 0;
+      for (let i = 0; i < d.length; i += 4) { r += d[i]; gr += d[i + 1]; b += d[i + 2]; }
+      const n = d.length / 4;
+      return 'rgb(' + Math.round(r / n) + ',' + Math.round(gr / n) + ',' + Math.round(b / n) + ')';
+    } catch (e) { return ''; }
+  }
+  const cardEl = id => feedEl.querySelector('.card[data-id="' + id + '"]');
+
+  function burst(el, e) {
+    const r = el.getBoundingClientRect(), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('class', 'burst');
+    svg.innerHTML = '<path d="' + HEART + '"/>';
+    svg.style.left = (e.clientX - r.left) + 'px'; svg.style.top = (e.clientY - r.top) + 'px';
+    el.appendChild(svg); setTimeout(() => svg.remove(), 950);
+  }
+  // a heart is interest, not a purchase: it stays on the card and quietly retunes what follows
+  function heart(id) {
+    const i = state.hearted.indexOf(id), el = cardEl(id);
+    if (i >= 0) state.hearted.splice(i, 1); else state.hearted.push(id);
+    if (el) el.querySelector('.heart').classList.toggle('on', i < 0);
+    $('likeCount').textContent = state.hearted.length;
+    if (i < 0) { $('likes').classList.remove('bump'); void $('likes').offsetWidth; $('likes').classList.add('bump'); }
+    drawLikes();
+    clearTimeout(heartTimer);
+    heartTimer = setTimeout(() => retune(false), 700);
+  }
+  function pass(id) {
+    const el = cardEl(id), i = feed.findIndex(x => x.id === id);
+    if (i < 0 || !el) return;
+    state.passed.push(id);
+    const h = state.hearted.indexOf(id);
+    if (h >= 0) { state.hearted.splice(h, 1); $('likeCount').textContent = state.hearted.length; }
+    el.classList.add('out');
+    feedEl.scrollTo({ top: (i + 1) * feedEl.clientHeight, behavior: 'smooth' });
+    setTimeout(() => {
+      feed.splice(i, 1); el.remove();
+      feedEl.style.scrollSnapType = 'none'; feedEl.scrollTop = i * feedEl.clientHeight; feedEl.style.scrollSnapType = '';
+      retune(false);
+    }, 520);
+  }
+  function bag(id) {
+    const i = state.bag.indexOf(id), el = cardEl(id);
+    if (i >= 0) state.bag.splice(i, 1); else state.bag.push(id);
+    if (el) el.querySelector('.bag').classList.toggle('on', i < 0);
+    toast(i < 0 ? CAT[id].brand + ' ' + CAT[id].name + ' is in your bag. Nothing is charged until you say so.' : 'Taken out of your bag.');
+    drawLikes();
+  }
+
+  // ---------- saying things ----------
+  function say(text) {
+    text = String(text || '').trim();
+    if (!text || !Object.keys(CAT).length) return;
+    state.said.push(text);
+    $('q').value = ''; $('composer').classList.remove('has'); $('q').blur();
+    closeSheets(); retune(true);
+  }
+  function startOver() {
+    req++; state.said = []; state.hearted = []; state.passed = []; state.bag = []; feed = []; taste = '';
+    feedEl.innerHTML = ''; $('top').hidden = true; $('likeCount').textContent = 0;
+    $('reading').classList.add('off'); $('start').classList.remove('off'); $('q').placeholder = "I'm looking for…";
+    closeSheets(); drawDebug();
+  }
+  function toast(text, spark) {
+    const t = $('toast');
+    t.innerHTML = (spark ? '<i>✦</i>' : '') + '<span>' + esc(text) + '</span>';
+    t.classList.add('on'); clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('on'), spark ? 5200 : 2600);
+  }
+
+  // ---------- sheets ----------
+  function openSheet(id) { closeSheets(); $('veil').classList.add('on'); $(id).classList.add('on'); }
+  function closeSheets() { $('veil').classList.remove('on'); document.querySelectorAll('.sheet.on').forEach(s => s.classList.remove('on')); }
+  function drawLikes() {
+    $('tasteLine').innerHTML = taste ? '<i>✦</i> ' + esc(taste) : 'A heart is just interest. Nothing here is in your bag unless you put it there.';
+    const g = $('likesGrid');
+    if (!state.hearted.length) { g.innerHTML = '<p class="empty" style="grid-column:1/-1">Nothing yet. Tap the heart on anything that catches your eye, or double-tap the photo.</p>'; return; }
+    g.innerHTML = '';
+    state.hearted.slice().reverse().forEach(id => {
+      const s = CAT[id], d = document.createElement('div');
+      d.className = 'tile';
+      d.innerHTML = '<img src="images/' + id + '.jpg" alt=""><button class="x" aria-label="Remove">✕</button><div><b>' + esc(s.brand + ' ' + s.name) + '</b><span>' + euro(s.price) + ' · ' + esc(s.type) + '</span>' +
+        '<button class="add' + (state.bag.includes(id) ? ' on' : '') + '">' + (state.bag.includes(id) ? 'In your bag' : 'Add to bag') + '</button></div>';
+      d.querySelector('.x').onclick = () => heart(id);
+      d.querySelector('.add').onclick = () => bag(id);
+      g.appendChild(d);
+    });
+  }
+  function drawSaid() {
+    const l = $('saidList'); l.innerHTML = '';
+    state.said.forEach((t, i) => {
+      const d = document.createElement('div');
+      d.innerHTML = '<span>' + esc(t) + '</span><button aria-label="Take back">✕</button>';
+      d.querySelector('button').onclick = () => {
+        state.said.splice(i, 1);
+        if (!state.said.length) return startOver();
+        closeSheets(); retune(true);
+      };
+      l.appendChild(d);
+    });
+  }
+  function drawDebug() {
+    if ($('dbg').hidden) return;
+    if (!debug) { $('dbg').textContent = 'Nothing sent yet.'; return; }
+    const m = debug.got.meta || {};
+    $('dbg').textContent = 'WHAT THE MODEL SAW AND SAID\n' +
+      (m.model ? m.model + ' · ' + m.ms + ' ms · ' + m.tokens_in + ' in / ' + m.tokens_out + ' out' + (m.cost_usd ? ' · $' + Number(m.cost_usd).toFixed(5) : '') + '\n' : '') +
+      '\n→ sent (plus the catalog, in the system prompt)\n' + JSON.stringify(debug.sent, null, 1) +
+      '\n\n← got back\n' + JSON.stringify(Object.assign({}, debug.got, { meta: undefined }), null, 1);
+  }
+
+  // ---------- wiring ----------
+  IDEAS.forEach(t => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => say(t); $('ideas').appendChild(b); });
+  $('composer').onsubmit = e => { e.preventDefault(); say($('q').value); };
+  $('q').oninput = () => $('composer').classList.toggle('has', !!$('q').value.trim());
+  $('likes').onclick = () => { drawLikes(); openSheet('likesSheet'); };
+  $('tuned').onclick = () => { drawSaid(); openSheet('saidSheet'); };
+  $('veil').onclick = closeSheets; $('closeSaid').onclick = closeSheets; $('startOver').onclick = startOver;
+  $('dbgBtn').onclick = () => { $('dbg').hidden = !$('dbg').hidden; drawDebug(); };
+  addEventListener('keydown', e => {
+    if (e.target === $('q')) { if (e.key === 'Escape') $('q').blur(); return; }
+    if (e.key === 'Escape') return closeSheets();
+    const x = feed[current()];
+    if (e.key === 'ArrowDown' || e.key === 'j') feedEl.scrollBy({ top: feedEl.clientHeight, behavior: 'smooth' });
+    else if (e.key === 'ArrowUp' || e.key === 'k') feedEl.scrollBy({ top: -feedEl.clientHeight, behavior: 'smooth' });
+    else if (x && (e.key === 'h' || e.key === 'l')) heart(x.id);
+    else if (x && e.key === 'x') pass(x.id);
+    else if (e.key === '/') { e.preventDefault(); $('q').focus(); }
+    else return;
+    if (e.key.startsWith('Arrow')) e.preventDefault();
+  });
+  (function mic() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition, b = $('mic');
+    if (!SR) { b.hidden = true; return; }
+    b.onclick = () => {
+      const r = new SR(); r.lang = navigator.language || 'en-US'; r.interimResults = true;
+      b.classList.add('live');
+      r.onresult = e => { const t = [...e.results].map(x => x[0].transcript).join(''); $('q').value = t; if (e.results[e.results.length - 1].isFinal) say(t); };
+      r.onend = r.onerror = () => b.classList.remove('live');
+      try { r.start(); } catch (err) { b.classList.remove('live'); }
+    };
+  })();
+
+  fetch('catalog.json').then(r => r.json()).then(list => {
+    list.forEach(s => { CAT[s.id] = s; });
+    // deep link for presenting: /#say=first thing|second thing
+    const m = /[#&]say=([^&]*)/.exec(location.hash);
+    if (m) decodeURIComponent(m[1]).split('|').reduce((p, t) => p.then(() => { state.said.push(t); return retune(true); }), Promise.resolve());
+  });
+</script>
+</body>
+</html>
