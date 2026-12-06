@@ -10,8 +10,8 @@ Interactive tools for the **"Is Your Website Ready for AI Customers?"** awarenes
 
 ```bash
 # 1. Clone
-git clone https://github.com/robertbarcik/ai-customers-workshop.git
-cd ai-customers-workshop
+git clone https://github.com/robertbarcik/builds.git
+cd builds/ai-customers-workshop
 
 # 2. Set up environment
 python3 -m venv venv
