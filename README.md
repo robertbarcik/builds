@@ -13,6 +13,7 @@ start. Pick a folder, follow its README, and nothing else in this repo is needed
 | [`pixel-film/`](pixel-film/) | A 21-second pixel-art film drawn and scored entirely in Python code | `python make_film.py film <frames_dir> <out_dir>` | Python with Pillow and numpy, ffmpeg |
 | [`hr-agent-demo/`](hr-agent-demo/) | A ten-minute live demo for HR audiences: one instruction to a coding agent turns 30 fictional exit-interview notes into a management overview, a public web page and a Word document on a shared drive | `claude` in the folder, then the prompt from `ZADANIE.md` | Claude Code, AWS CLI, rclone, pandoc |
 | [`intent-shop/`](intent-shop/) | A shoe shop with no filters: you say what you want in your own words, a language model builds a full-screen feed around it, and hearts ("interested", not "buying") and passes retune what comes next. Fictional catalog, generated product photos | `python3 server.py` (port 7890) | Python 3.9+, an OpenRouter key |
+| [`infographic-kit/`](infographic-kit/) | One-page "sketchnote" study sheets drawn by code from a content-only JSON spec: style lives in the engine, content in the spec, no image model and no external API | `npm install`, then `npm run render:all` | Node.js 20+, Google Chrome |
 
 ## How to use a build
 

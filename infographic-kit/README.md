@@ -38,8 +38,8 @@ Windows or Linux, set `CHROME_PATH` to your Chrome or Chromium executable. The k
 built and tested on macOS only.
 
 ```
-git clone https://github.com/robertbarcik/infographic-kit.git
-cd infographic-kit
+git clone https://github.com/robertbarcik/builds.git
+cd builds/infographic-kit
 npm install
 npm run render:all
 ```
