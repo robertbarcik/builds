@@ -1,0 +1,16 @@
+[Unit]
+Description=opencode web UI (coding agent)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=dev
+WorkingDirectory=/home/dev/projects/demo
+EnvironmentFile=/etc/code-box.env
+Environment=HOME=/home/dev
+ExecStart=/usr/local/bin/opencode serve --hostname 127.0.0.1 --port 4096
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
